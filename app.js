@@ -1,6 +1,7 @@
 import { QUESTIONS } from './questions.js';
 import { LEVELS, getLevelInfo, getBadgeById } from './badges.js';
 import { icons } from './icons.js';
+import { isSoundOn, toggleSound, playCorrectSound, playWrongSound, playBadgeSound } from './sound.js';
 
 const WHATSAPP_NUMBER = '237654136468';
 const USERS_KEY = 'devora_challenge_users';
@@ -161,6 +162,7 @@ function renderShell() {
         </div>
         <div class="user-info">
           <span><strong>${escapeHtml(state.user.firstName)}</strong> ${badge ? badge.emoji : ''}</span>
+          <button type="button" class="icon-btn" data-action="toggle-sound" aria-label="${isSoundOn() ? 'Couper le son' : 'Activer le son'}">${isSoundOn() ? icons.volume : icons.volumeOff}</button>
           <button type="button" class="icon-btn" data-action="logout" aria-label="Se déconnecter">${icons.logout}</button>
         </div>
       </header>
@@ -239,7 +241,7 @@ function renderQuizRunning() {
   return `
     <div class="quiz-progress-wrap">
       <div class="quiz-progress-top">
-        <button type="button" class="btn-ghost" style="border:none;background:none;padding:0;font:inherit;cursor:pointer;" data-action="quit-quiz">Quitter</button>
+        <button type="button" class="link-btn" data-action="quit-quiz">Quitter</button>
         <span>Question ${index + 1} / ${questions.length}</span>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
@@ -258,7 +260,9 @@ function renderQuizResult() {
   const wrong = result.total - result.score;
   return `
     <div class="result-screen">
-      <div class="result-score">${result.score}/${result.total}</div>
+      <div class="result-score-wrap">
+        <div class="result-score">${result.score}/${result.total}</div>
+      </div>
       ${
         result.passed
           ? `<div class="result-badge"><span class="emoji">${badge.emoji}</span><p>Badge ${badge.label} débloqué !</p></div>`
@@ -399,6 +403,10 @@ function handleAction(action, el) {
       state.quiz = { mode: 'home' };
       render();
       break;
+    case 'toggle-sound':
+      toggleSound();
+      render();
+      break;
     case 'set-tab':
       state.tab = el.getAttribute('data-tab');
       if (state.tab === 'quiz') state.quiz = { mode: 'home' };
@@ -426,6 +434,7 @@ function handleAction(action, el) {
       const correct = idx === current.correctIndex;
       state.quiz.selected = idx;
       state.quiz.answers = [...state.quiz.answers, { question: current.question, selectedIndex: idx, correct }];
+      correct ? playCorrectSound() : playWrongSound();
       render();
       setTimeout(() => {
         if (state.quiz.index + 1 < state.quiz.questions.length) {
@@ -477,6 +486,7 @@ function finishQuiz() {
   }
 
   state.quiz = { mode: 'result', result: { score, total, passed, levelPlayed: level } };
+  if (passed) playBadgeSound();
   render();
 }
 
