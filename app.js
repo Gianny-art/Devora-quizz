@@ -123,7 +123,7 @@ function renderAuth() {
         <div class="auth-logo">
           <img src="assets/devora-logo.png" alt="DEVora" />
           <h1 class="text-gradient">DEVora Challenge</h1>
-          <p>Teste ta compréhension du projet et débloque tes badges.</p>
+          <p>Prépare-toi comme un vrai entrepreneur et débloque tes badges jusqu'au Grand Live Final.</p>
         </div>
         <div class="glass card">
           <div class="mode-switch">
@@ -505,7 +505,7 @@ function buildResultShareText() {
     `✅ Bonnes réponses : ${result.score}`,
     `❌ Mauvaises réponses : ${wrong}`,
     '',
-    "J'ai testé ma compréhension du projet DEVora ! 🚀",
+    "J'ai testé mon sens business sur DEVora Challenge, en route pour le Grand Live Final ! 🚀",
   ]
     .filter(Boolean)
     .join('\n');
